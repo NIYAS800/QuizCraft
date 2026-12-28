@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizCraft — Markdown to Quiz, Exam & Flashcard Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">Q</div>
+      <div>
+        <h1>QuizCraft</h1>
+        <p class="subtitle">Markdown to Quiz, Exam Paper &amp; Anki Studio</p>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Workspace views">
+      <button class="tab active" data-tab="editor" role="tab" aria-selected="true">Studio</button>
+      <button class="tab" data-tab="quiz" role="tab" aria-selected="false">Live Quiz</button>
+      <button class="tab" data-tab="exam" role="tab" aria-selected="false">Exam &amp; Key</button>
+      <button class="tab" data-tab="flashcards" role="tab" aria-selected="false">Flashcards</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button id="themeToggle" class="icon-btn" title="Toggle light/dark mode" aria-label="Toggle theme">
+        <span id="themeIcon">🌙</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- STUDIO EDITOR VIEW -->
+    <section id="view-editor" class="view active" role="tabpanel">
+      <div class="editor-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Question Bank (Markdown)</h2>
+            <div class="btn-group">
+              <button id="loadSampleBtn" class="btn btn-ghost">Load Sample</button>
+              <label class="btn btn-ghost file-label">
+                Import File
+                <input id="importFileInput" type="file" accept=".md,.txt,.json" hidden />
+              </label>
+              <button id="clearBtn" class="btn btn-ghost danger-text">Clear</button>
+            </div>
+          </div>
+
+          <div class="meta-bar">
+            <input id="quizTitleInput" type="text" placeholder="Quiz / Exam Title" value="World History Quick Assessment" />
+            <input id="quizSubtitleInput" type="text" placeholder="Course / Subtitle" value="General Knowledge Practice Set" />
+          </div>
+
+          <textarea
+            id="markdownInput"
+            class="code-editor"
+            spellcheck="false"
+            placeholder="Write or paste questions in Markdown..."
+          ></textarea>
+
+          <div class="helper-note">
+            Supports <code>1. Question</code>, <code>A) Option</code>, <code>Answer: B</code>,
+            checkboxes (<code>- [x]</code>), <code>Explanation: ...</code>, and <code>Tags: ...</code>.
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Parsed Preview</h2>
+            <span id="statsPill" class="pill">0 questions</span>
+          </div>
+
+          <div id="duplicateBanner" class="alert alert-warn hidden">
+            <div>
+              <strong id="duplicateSummary">Duplicate questions detected</strong>
+              <p id="duplicateDetails"></p>
+            </div>
+            <button id="removeDuplicatesBtn" class="btn btn-small">Remove Duplicates</button>
+          </div>
+
+          <div id="previewList" class="preview-list"></div>
+
+          <div class="export-bar">
+            <button id="exportHtmlBtn" class="btn btn-primary">Export Interactive HTML</button>
+            <button id="exportAnkiBtn" class="btn btn-secondary">Export Anki CSV</button>
+            <button id="exportJsonBtn" class="btn btn-ghost">Export JSON</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE QUIZ VIEW -->
+    <section id="view-quiz" class="view" role="tabpanel">
+      <div class="quiz-controls panel">
+        <div class="control-row">
+          <label class="toggle">
+            <input id="shuffleQuestionsToggle" type="checkbox" />
+            <span>Shuffle questions</span>
+          </label>
+          <label class="toggle">
+            <input id="shuffleOptionsToggle" type="checkbox" />
+            <span>Shuffle options</span>
+          </label>
+          <label class="toggle">
+            <input id="instantFeedbackToggle" type="checkbox" checked />
+            <span>Instant feedback</span>
+          </label>
+        </div>
+        <button id="startQuizBtn" class="btn btn-primary">Start / Restart Quiz</button>
+      </div>
+
+      <div id="quizContainer" class="quiz-card panel"></div>
+    </section>
+
+    <!-- EXAM PAPER & ANSWER KEY VIEW -->
+    <section id="view-exam" class="view" role="tabpanel">
+      <div class="exam-toolbar panel no-print">
+        <div class="control-row">
+          <label class="toggle">
+            <input id="includeAnswerKeyToggle" type="checkbox" checked />
+            <span>Include Answer Key on new page</span>
+          </label>
+          <label class="toggle">
+            <input id="includeExplanationsToggle" type="checkbox" checked />
+            <span>Show explanations in key</span>
+          </label>
+        </div>
+        <button id="printExamBtn" class="btn btn-primary">Print / Save as PDF</button>
+      </div>
+
+      <article id="examPaper" class="exam-paper"></article>
+    </section>
+
+    <!-- FLASHCARDS VIEW -->
+    <section id="view-flashcards" class="view" role="tabpanel">
+      <div class="flashcard-stage">
+        <div class="flashcard-meta">
+          <span id="flashcardCounter" class="pill">0 / 0</span>
+          <button id="shuffleCardsBtn" class="btn btn-ghost">Shuffle</button>
+        </div>
+
+        <button id="flashcard" class="flashcard" type="button" aria-label="Flip flashcard">
+          <div class="flashcard-inner">
+            <div class="flashcard-face flashcard-front">
+              <span class="face-label">Question</span>
+              <p id="cardFrontText">Add questions in the Studio tab to study.</p>
+              <span class="flip-hint">Click or press Space to flip</span>
+            </div>
+            <div class="flashcard-face flashcard-back">
+              <span class="face-label">Answer</span>
+              <p id="cardBackText"></p>
+              <small id="cardExplanationText"></small>
+            </div>
+          </div>
+        </button>
+
+        <div class="flashcard-nav">
+          <button id="prevCardBtn" class="btn btn-secondary">← Previous</button>
+          <button id="nextCardBtn" class="btn btn-primary">Next →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
